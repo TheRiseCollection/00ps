@@ -1,0 +1,44 @@
+{
+  "name": "00ps",
+  "version": "0.1.4",
+  "description": "Type shell commands in CAPS LOCK and they still run: 00ps lowercases the command name.",
+  "main": "bin/00ps.js",
+  "bin": {
+    "00ps": "bin/00ps.js"
+  },
+  "files": [
+    "bin",
+    "README.md",
+    "LICENSE",
+    "assets/social-preview.png"
+  ],
+  "scripts": {
+    "start": "node bin/00ps.js",
+    "test": "node bin/00ps.js --help || node bin/00ps.js -h"
+  },
+  "keywords": [
+    "cli",
+    "utility",
+    "caps-lock",
+    "normalize",
+    "command",
+    "ergonomics",
+    "cli-tool",
+    "developer-experience",
+    "capslock",
+    "productivity"
+  ],
+  "author": "THE RISE COLLECTION",
+  "license": "MIT",
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "bugs": {
+    "email": "contact@therisecollection.co"
+  },
+  "homepage": "https://www.npmjs.com/package/00ps",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TheRiseCollection/00ps.git"
+  }
+}

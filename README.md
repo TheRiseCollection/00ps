@@ -1,0 +1,244 @@
+<img src="https://cdn.jsdelivr.net/npm/00ps/assets/social-preview.png" alt="00ps: shell commands typed in CAPS LOCK still run">
+
+# 00ps
+
+**Never break your shell flow just because CAPS LOCK was on.**
+
+Type `LS` with CAPS LOCK on and your shell says `command not found`. Put `00ps` in front and it runs `ls`. It lowercases the command name, passes everything else through unchanged, and gets out of your way.
+
+```
+npm install -g 00ps
+00ps LS -la
+```
+
+## The Problem
+
+Have you ever typed a shell command with CAPS LOCK on? You get an error because `LS` doesn't exist—you meant `ls`. Or `CD` fails when you meant `cd`. This is a small but frequent frustration in daily development work.
+
+00PS solves this by normalizing the command name to lowercase before execution.
+
+### Who is this for?
+
+- Terminal-heavy developers who live in shells, tmux, and dotfiles.
+- SREs, DevOps, and platform engineers who run commands all day.
+- Anyone who wants a little more ergonomics and forgiveness in their CLI workflow.
+
+### Features
+
+- **Command-only normalization** – Only the first token (the command name) is lowercased; arguments, flags, and paths are left untouched.
+- **Cross-platform** – Works on macOS, Linux, and Windows (cmd.exe and PowerShell).
+- **Zero configuration** – Install globally and prepend `00ps` to any command.
+- **Exit-code faithful** – Mirrors the underlying command’s exit code so scripts stay predictable.
+
+## Installation
+
+Install globally from npm:
+
+```bash
+npm install -g 00ps
+```
+
+Yarn:
+
+```bash
+yarn global add 00ps
+```
+
+pnpm:
+
+```bash
+pnpm add -g 00ps
+```
+
+**Note**: The package is published as `00ps` (unscoped) on npm.
+
+## Usage
+
+Basic usage:
+
+```bash
+00ps <command> [arguments...]
+```
+
+### Quick start
+
+```bash
+# CAPS LOCK accidentally on…
+00ps LS
+00ps GIT status
+00ps NPM test
+
+# Still works even if caps is off (just redundant)
+00ps ls
+00ps git status
+```
+
+### Examples
+
+#### Basic commands
+
+```bash
+00ps LS
+# Executes: ls
+
+00ps PWD
+# Executes: pwd
+```
+
+#### With arguments and flags
+
+```bash
+00ps LS -la
+# Executes: ls -la
+
+00ps CD /home/user
+# Executes: cd /home/user
+```
+
+#### With package managers
+
+```bash
+00ps NPM install express
+# Executes: npm install express
+
+00ps NPM run build
+# Executes: npm run build
+```
+
+### Failure vs success
+
+```bash
+# What you typed (fails)
+LS
+# Shell: command not found: LS
+
+# With 00ps (succeeds)
+00ps LS
+# 00ps runs: ls
+```
+
+## How It Works
+
+00PS normalizes **only the first token** (the command name) to lowercase. All arguments, flags, and paths are passed through unchanged.
+
+- `00ps LS -la` → executes `ls -la`
+- `00ps CD /HOME/USER` → executes `cd /HOME/USER` (path unchanged)
+
+At a high level:
+
+```mermaid
+flowchart LR
+  userShell["User shell"] --> capsCommand["Command in CAPS"]
+  capsCommand --> zeroZeroPs["00ps CLI"]
+  zeroZeroPs --> normalizeStep["Normalize first token to lowercase"]
+  normalizeStep --> spawnCommand["Spawn underlying command"]
+  spawnCommand --> commandExit["Pass through exit code"]
+```
+
+The CLI:
+
+- Parses the first argument as the command name.
+- Lowercases that command name.
+- Spawns the underlying command as a child process.
+- Forwards stdout, stderr, and the exit code back to your shell.
+
+## Options
+
+- `-h, --help` - Show help message.
+- `-v, --version` - Show version number.
+
+## Cross-Platform Support
+
+Works on:
+
+- Windows (cmd.exe, PowerShell)
+- macOS
+- Linux
+
+On Windows:
+
+- In **cmd.exe**, `00ps` behaves like any other CLI: it spawns the normalized command.
+- In **PowerShell**, behavior is similar; commands are case-insensitive, but `00ps` still normalizes the first token for consistency.
+
+## Limitations
+
+- **Only the first command in a pipeline is normalized.**
+
+  ```bash
+  00ps LS | GREP src
+  # 00ps runs: ls | GREP src   (only `ls` is normalized)
+  ```
+
+- **Paths are not normalized** (they may be case-sensitive depending on your OS and filesystem).
+
+  ```bash
+  00ps CD /HOME/USER
+  # Command becomes: cd /HOME/USER  (path unchanged)
+  ```
+
+- **Shell built-ins work via `shell: true`** and depend on your shell environment.
+
+## Exit Codes
+
+- `0` - Command executed successfully.
+- `1-255` - Underlying command’s exit code (passed through).
+- `1` - 00PS error (invalid usage, etc.).
+
+## Safety & Security
+
+00PS executes commands exactly as requested after normalizing the command name. It:
+
+- Uses `spawn` with argument arrays (not string concatenation).
+- Passes arguments and environment variables through without modification.
+- Does **not** change your `$PATH`, environment, or privileges.
+- Does **not** execute anything you didn’t explicitly ask it to run.
+
+Only run commands you trust—00PS just makes CAPS LOCK mistakes less painful.
+
+## Contributing
+
+Contributions, ideas, and bug reports are welcome.
+
+- Send bug reports and ideas to contact@therisecollection.co.
+
+## Roadmap / Ideas
+
+- Shell aliases / shortcuts for common shells.
+- Optional smarter normalization modes (e.g. handling mixed-case commands).
+- Quality-of-life helpers around common workflows (e.g. `git` wrappers).
+
+## Development
+
+```
+node bin/00ps.js LS -la     # run it straight from source, no install
+npm test                    # bin/00ps.js --help
+npm link                    # put `00ps` on your PATH while iterating
+```
+
+The whole tool is one file with no dependencies, so there is no build step and
+nothing to watch. Run it against a real shell before publishing — the failure mode
+that matters is a command that runs *differently*, not one that fails to run.
+
+## Decisions of record
+
+* **Zero dependencies, and that is a feature.** This is a shell wrapper people put in
+  front of every command they type. Each dependency it took on would be third-party
+  code sitting between the user and their shell, so it takes none, and `node >= 14`
+  is the only requirement.
+
+* **Only the command name is lowercased.** Arguments, paths and flags pass through
+  untouched, because `LS /Users/Joshua` means a lowercase `ls` and a path whose case
+  is load-bearing. Normalising the whole line would corrupt exactly the inputs people
+  care about.
+
+* **It wraps, it does not replace.** 00PS execs the real command and gets out of the
+  way; it has no opinion about what runs and adds no shell of its own.
+
+## License
+
+MIT
+
+---
+
+**Maintained by [TheRiseCollection](https://github.com/TheRiseCollection)**  
+Part of **[Rise World](https://riseworld.dev)** — a developer lab for building, documenting, and sharing tools.
