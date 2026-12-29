@@ -1,6 +1,6 @@
 {
   "name": "00ps",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "description": "Type shell commands in CAPS LOCK and they still run: 00ps lowercases the command name.",
   "main": "bin/00ps.js",
   "bin": {
@@ -8,13 +8,14 @@
   },
   "files": [
     "bin",
+    "CHANGELOG.md",
     "README.md",
     "LICENSE",
     "assets/social-preview.png"
   ],
   "scripts": {
     "start": "node bin/00ps.js",
-    "test": "node bin/00ps.js --help || node bin/00ps.js -h"
+    "test": "node test.js"
   },
   "keywords": [
     "cli",

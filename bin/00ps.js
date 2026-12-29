@@ -8,10 +8,9 @@
  */
 
 const { spawn } = require('child_process');
-const { platform } = require('os');
+const { platform, constants } = require('os');
 
-// Version from package.json (will be replaced during build or read dynamically)
-const VERSION = '0.1.0';
+const VERSION = require('../package.json').version;
 
 /**
  * Normalize command name to lowercase
@@ -79,9 +78,8 @@ Usage:
 
 Examples:
   00ps LS              # Executes: ls
-  00ps CD /home/user    # Executes: cd /home/user
-  00ps GIT STATUS       # Executes: git status
-  00ps NPM INSTALL      # Executes: npm install
+  00ps GIT status       # Executes: git status
+  00ps NPM install      # Executes: npm install
 
 Options:
   -h, --help     Show this help message
@@ -90,9 +88,10 @@ Options:
 Description:
   00PS normalizes the command name (first token) to lowercase,
   allowing commands typed in CAPS LOCK to execute correctly.
-  All arguments and flags are passed through unchanged.
+  All arguments and flags are passed through unchanged, so type those as
+  the command wants them. cd cannot work: it would move 00ps, not your shell.
 
-For more information, visit: https://github.com/TheRiseCollection/00ops-plugin
+For more information, visit: https://github.com/TheRiseCollection/00ps
 `);
 }
 
@@ -104,21 +103,29 @@ function showVersion() {
 }
 
 /**
+ * Quote one word for cmd.exe, so spaces and & | < > ; stay part of it.
+ * ponytail: cmd still expands %NAME% inside quotes; escaping that needs per-shim caret rules (cross-spawn).
+ */
+function quoteForCmd(word) {
+  if (/^[\w.:=@+\/\\-]+$/.test(word)) return word;
+  return '"' + word.replace(/(\\*)("|$)/g, (_, slashes, quote) => slashes + slashes + quote + quote) + '"';
+}
+
+/**
  * Execute command with spawn
  */
 function executeCommand(command, args) {
   return new Promise((resolve) => {
-    // Use shell: true for cross-platform compatibility
-    // This allows shell built-ins (cd, export, etc.) to work
-    const child = spawn(command, args, {
-      stdio: 'inherit',  // Connect to parent's stdin/stdout/stderr
-      shell: true        // Use shell for cross-platform support
-    });
+    // A shell is needed for built-ins (cd, export) and for npm.cmd on Windows, but it must never parse the
+    // arguments: sh gets them as positional parameters, cmd.exe gets each one quoted.
+    const child = platform() === 'win32'
+      ? spawn([command, ...args].map(quoteForCmd).join(' '), { stdio: 'inherit', shell: true })
+      : spawn('/bin/sh', ['-c', '"$0" "$@"', command, ...args], { stdio: 'inherit' });
     
     // Handle process termination
-    child.on('close', (code) => {
-      // Pass through exit code (or 0 if null/undefined)
-      resolve(code || 0);
+    child.on('close', (code, signal) => {
+      // A command ended by a signal has no code: 128 + the signal's number, as a shell reports it
+      resolve(signal ? 128 + constants.signals[signal] : code);
     });
     
     // Handle spawn errors (command not found, etc.)
@@ -171,8 +178,11 @@ async function main() {
   process.exit(exitCode);
 }
 
-// Run main function
-main().catch((error) => {
-  console.error('Unexpected error:', error.message);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((error) => {
+    console.error('Unexpected error:', error.message);
+    process.exit(1);
+  });
+}
+
+module.exports = { quoteForCmd };

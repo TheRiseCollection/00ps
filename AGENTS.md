@@ -8,8 +8,8 @@ Your goal is **less code, higher confidence**—not maximizing lines changed. Op
 - **Install command:** `npm install`. A shell with `NODE_ENV=production` leaves out devDependencies: add `--include=dev`.
 - **Build command:** none (plain Node).
 - **Run locally & health check:** `node bin/00ps.js --help` prints usage.
-- **Test (single file/test):** none: there are no unit tests yet.
-- **Test (full suite):** `bash .rise-gate` (release checks, then `node --check` on every tracked `.js` file), plus `--help` in CI.
+- **Test (single file/test):** `npm test` (`node test.js`).
+- **Test (full suite):** `bash .rise-gate` (release checks, `node --check` on every tracked `.js` file, then `test.js`), plus `--help` in CI.
 - **Lint command:** none configured.
 - **Typecheck / format command:** none configured.
 - **Database / migrations (if any):** none.

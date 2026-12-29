@@ -13,7 +13,7 @@ npm install -g 00ps
 
 ## The Problem
 
-Have you ever typed a shell command with CAPS LOCK on? You get an error because `LS` doesn't exist—you meant `ls`. Or `CD` fails when you meant `cd`. This is a small but frequent frustration in daily development work.
+Have you ever typed a shell command with CAPS LOCK on? You get an error because `LS` doesn't exist: you meant `ls`. Or `GIT` fails when you meant `git`. This is a small but frequent frustration in daily development work.
 
 00PS solves this by normalizing the command name to lowercase before execution.
 
@@ -25,10 +25,10 @@ Have you ever typed a shell command with CAPS LOCK on? You get an error because 
 
 ### Features
 
-- **Command-only normalization** – Only the first token (the command name) is lowercased; arguments, flags, and paths are left untouched.
-- **Cross-platform** – Works on macOS, Linux, and Windows (cmd.exe and PowerShell).
-- **Zero configuration** – Install globally and prepend `00ps` to any command.
-- **Exit-code faithful** – Mirrors the underlying command’s exit code so scripts stay predictable.
+- **Command-only normalization**: Only the first token (the command name) is lowercased; arguments, flags, and paths are left untouched.
+- **Cross-platform**: Works on macOS, Linux, and Windows (cmd.exe and PowerShell).
+- **Zero configuration**: Install globally and prepend `00ps` to any command.
+- **Exit-code faithful**: Mirrors the underlying command’s exit code so scripts stay predictable.
 
 ## Installation
 
@@ -91,8 +91,8 @@ Basic usage:
 00ps LS -la
 # Executes: ls -la
 
-00ps CD /home/user
-# Executes: cd /home/user
+00ps CAT notes.txt
+# Executes: cat notes.txt
 ```
 
 #### With package managers
@@ -122,7 +122,7 @@ LS
 00PS normalizes **only the first token** (the command name) to lowercase. All arguments, flags, and paths are passed through unchanged.
 
 - `00ps LS -la` → executes `ls -la`
-- `00ps CD /HOME/USER` → executes `cd /HOME/USER` (path unchanged)
+- `00ps CAT /HOME/NOTES` → executes `cat /HOME/NOTES` (path unchanged)
 
 At a high level:
 
@@ -172,28 +172,29 @@ On Windows:
 - **Paths are not normalized** (they may be case-sensitive depending on your OS and filesystem).
 
   ```bash
-  00ps CD /HOME/USER
-  # Command becomes: cd /HOME/USER  (path unchanged)
+  00ps CAT /HOME/NOTES
+  # Command becomes: cat /HOME/NOTES  (path unchanged)
   ```
 
-- **Shell built-ins work via `shell: true`** and depend on your shell environment.
+- **Shell built-ins run in a child shell** (`/bin/sh`, or `cmd.exe` on Windows), so `cd` does not move your own shell.
+- **Pass the command and its arguments as separate words.** `00ps "LS -la"` looks for a command with a space in its name.
 
 ## Exit Codes
 
 - `0` - Command executed successfully.
-- `1-255` - Underlying command’s exit code (passed through).
+- `1-255` - Underlying command’s exit code (passed through). A command ended by a signal gives 128 plus its number.
 - `1` - 00PS error (invalid usage, etc.).
 
 ## Safety & Security
 
 00PS executes commands exactly as requested after normalizing the command name. It:
 
-- Uses `spawn` with argument arrays (not string concatenation).
+- Passes each argument to the command as one word: spaces, `;`, `&` and `$` in it are never run by a shell (on Windows, `cmd.exe` still expands `%NAME%`).
 - Passes arguments and environment variables through without modification.
 - Does **not** change your `$PATH`, environment, or privileges.
 - Does **not** execute anything you didn’t explicitly ask it to run.
 
-Only run commands you trust—00PS just makes CAPS LOCK mistakes less painful.
+Only run commands you trust. 00PS just makes CAPS LOCK mistakes less painful.
 
 ## Contributing
 
@@ -211,12 +212,12 @@ Contributions, ideas, and bug reports are welcome.
 
 ```
 node bin/00ps.js LS -la     # run it straight from source, no install
-npm test                    # bin/00ps.js --help
+npm test                    # node test.js
 npm link                    # put `00ps` on your PATH while iterating
 ```
 
 The whole tool is one file with no dependencies, so there is no build step and
-nothing to watch. Run it against a real shell before publishing — the failure mode
+nothing to watch. Run it against a real shell before publishing: the failure mode
 that matters is a command that runs *differently*, not one that fails to run.
 
 ## Decisions of record
@@ -241,4 +242,4 @@ MIT
 ---
 
 **Maintained by [TheRiseCollection](https://github.com/TheRiseCollection)**  
-Part of **[Rise World](https://riseworld.dev)** — a developer lab for building, documenting, and sharing tools.
+Part of [THE RISE COLLECTION](https://www.therisecollection.co).
