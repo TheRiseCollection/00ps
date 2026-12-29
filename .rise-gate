@@ -22,3 +22,4 @@ files=$(git ls-files '*.js' | grep -v node_modules)
 echo "$files" | xargs -n1 node --check || exit 1
 node bin/00ps.js --help | grep -q '^Usage:' || { echo "00ps --help did not print usage"; exit 1; }
 echo "$(echo "$files" | wc -l | tr -d ' ') tracked files parse, --help prints usage"
+node test.js || exit 1

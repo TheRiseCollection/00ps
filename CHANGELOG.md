@@ -2,6 +2,14 @@
 
 One heading per published version, newest first. The gate refuses a version with no entry here.
 
+## 0.2.0 (12-28-2026)
+- Fixed (security): text after a `;`, and `&`, `|` or `$` inside an argument, is no longer run by a shell.
+- Fixed: arguments with spaces, such as file names, reach the command as one word.
+- Fixed: `--version` prints the package version (it always said 0.1.0).
+- Fixed: a command ended by a signal exits with 128 plus the signal's number. It could exit 0, so `00ps NPM test && deploy` went on.
+- Fixed: the help and the README no longer offer `00ps CD`, which cannot move your shell, or `00ps GIT STATUS`, which git refuses.
+- Changed: the command and its arguments must be separate words. `00ps "LS -la"` in one pair of quotes used to run and now does not.
+
 ## 0.1.4
 - `repository` in package.json points to the public source, github.com/TheRiseCollection/00ps, so npm links to it.
 
